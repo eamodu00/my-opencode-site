@@ -4,6 +4,9 @@ dist-ssr
 *.local
 .DS_Store
 
+# Supabase CLI local state
+supabase/.temp
+
 # Environment: real values never enter the repository.
 .env
 .env.*
