@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import {
+  ArrowUpRight,
   BarChart3,
   BookOpen,
   Download,
@@ -10,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { TradeWithMetrics, View } from '../../types'
+import type { JournalMode } from '../../data/trades/types'
 import { computeMetrics } from '../../lib/tradeMath'
 import { formatMoney, formatPercent, formatR } from '../../lib/format'
 import { cn } from '../../lib/utils'
@@ -28,16 +31,18 @@ const NAV_ITEMS: NavItem[] = [
 ]
 
 interface SidebarContentProps {
+  mode: JournalMode
   view: View
   trades: TradeWithMetrics[]
   onNavigate: (view: View) => void
   onAddTrade: () => void
   onExport: () => void
-  onResetDemo: () => void
+  onResetDemo?: () => void
   onClose?: () => void
 }
 
 function SidebarContent({
+  mode,
   view,
   trades,
   onNavigate,
@@ -136,7 +141,7 @@ function SidebarContent({
                 <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-acid" />
                 <span className="relative inline-flex h-1 w-1 rounded-full bg-acid" />
               </span>
-              Demo
+              {mode === 'demo' ? 'Demo' : 'Live'}
             </span>
           </div>
           <div
@@ -165,6 +170,13 @@ function SidebarContent({
         </div>
 
         <div className="mt-3 space-y-0.5">
+          <Link
+            to="/"
+            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[11px] text-fog-400 transition-colors hover:bg-white/[0.04] hover:text-fog-200"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5 text-fog-500" />
+            Back to homepage
+          </Link>
           <button
             type="button"
             onClick={onExport}
@@ -176,20 +188,22 @@ function SidebarContent({
               {trades.length}
             </span>
           </button>
-          <button
-            type="button"
-            onClick={onResetDemo}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[11px] text-fog-400 transition-colors hover:bg-white/[0.04] hover:text-fog-200"
-          >
-            <RotateCcw className="h-3.5 w-3.5 text-fog-500" />
-            Reset demo data
-          </button>
+          {onResetDemo ? (
+            <button
+              type="button"
+              onClick={onResetDemo}
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[11px] text-fog-400 transition-colors hover:bg-white/[0.04] hover:text-fog-200"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-fog-500" />
+              Reset demo data
+            </button>
+          ) : null}
         </div>
 
         <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.05] px-2.5 pt-3">
           <ShieldCheck className="h-3 w-3 text-fog-600" />
           <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-fog-600">
-            Local-first · saved on device
+            {mode === 'demo' ? 'Session only · sample data' : 'Synced · your account'}
           </span>
         </div>
       </div>

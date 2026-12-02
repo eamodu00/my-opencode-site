@@ -4,6 +4,7 @@ import type {
   TradeFilters,
   TradeWithMetrics,
 } from '../types'
+import type { JournalMode } from '../data/trades/types'
 import {
   formatPercent,
   formatR,
@@ -29,6 +30,7 @@ interface TradeLogProps {
   onEdit: (trade: TradeWithMetrics) => void
   onDelete: (trade: TradeWithMetrics) => void
   onExport: () => void
+  mode?: JournalMode
 }
 
 export function TradeLog({
@@ -43,6 +45,7 @@ export function TradeLog({
   onEdit,
   onDelete,
   onExport,
+  mode = 'journal',
 }: TradeLogProps) {
   const header = (
     <PageHeader
@@ -76,8 +79,12 @@ export function TradeLog({
         <Card className="mt-6">
           <EmptyState
             icon={<BookOpen className="h-5 w-5" />}
-            title="No trades logged"
-            description="Your journal is empty. Add your first execution, or restore the demo journal to explore the dashboard."
+            title={mode === 'demo' ? 'The demo journal is empty' : 'No trades logged'}
+            description={
+              mode === 'demo'
+                ? 'Every sample trade has been removed. Open the demo menu to restore the sample set.'
+                : 'Your journal is empty. Add your first execution to start the record.'
+            }
             action={
               <Button variant="primary" onClick={onAdd}>
                 <Plus className="h-3.5 w-3.5" />

@@ -18,6 +18,7 @@ import type {
   TradeWithMetrics,
   View,
 } from '../types'
+import type { JournalMode } from '../data/trades/types'
 import { computeSessionStats } from '../lib/tradeMath'
 import {
   formatMoney,
@@ -52,7 +53,8 @@ interface OverviewProps {
   onEdit: (trade: TradeWithMetrics) => void
   onDelete: (trade: TradeWithMetrics) => void
   onClearFilters: () => void
-  onRestoreDemo: () => void
+  onRestoreDemo?: () => void
+  mode?: JournalMode
 }
 
 export function Overview({
@@ -68,6 +70,7 @@ export function Overview({
   onDelete,
   onClearFilters,
   onRestoreDemo,
+  mode = 'journal',
 }: OverviewProps) {
   const sessions = useMemo(() => computeSessionStats(trades), [trades])
 
@@ -91,18 +94,24 @@ export function Overview({
         <Card className="mt-6">
           <EmptyState
             icon={<BookOpen className="h-5 w-5" />}
-            title="Your journal is empty"
-            description="Log your first trade to start building an evidence-based picture of your edge. Demo data is available if you want to explore first."
+            title={mode === 'demo' ? 'The demo journal is empty' : 'Your journal is empty'}
+            description={
+              mode === 'demo'
+                ? 'Every sample trade has been removed. Restore the demo set to keep exploring, or log a trade of your own.'
+                : 'Log your first trade to start building an evidence-based picture of your edge.'
+            }
             action={
               <>
                 <Button variant="primary" onClick={onAdd}>
                   <Plus className="h-3.5 w-3.5" />
                   Log a trade
                 </Button>
-                <Button onClick={onRestoreDemo}>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Restore demo data
-                </Button>
+                {onRestoreDemo ? (
+                  <Button onClick={onRestoreDemo}>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Restore demo data
+                  </Button>
+                ) : null}
               </>
             }
           />

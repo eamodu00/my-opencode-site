@@ -3,3 +3,8 @@ dist
 dist-ssr
 *.local
 .DS_Store
+
+# Environment: real values never enter the repository.
+.env
+.env.*
+!.env.example

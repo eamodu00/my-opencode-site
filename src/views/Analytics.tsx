@@ -7,6 +7,7 @@ import type {
   TradeFilters,
   TradeWithMetrics,
 } from '../types'
+import type { JournalMode } from '../data/trades/types'
 import {
   computeDayStats,
   computeMonthlyStats,
@@ -36,7 +37,8 @@ interface AnalyticsProps {
   onPeriodChange: (period: Period) => void
   onAdd: () => void
   onClearFilters: () => void
-  onRestoreDemo: () => void
+  onRestoreDemo?: () => void
+  mode?: JournalMode
 }
 
 export function Analytics({
@@ -49,6 +51,7 @@ export function Analytics({
   onAdd,
   onClearFilters,
   onRestoreDemo,
+  mode = 'journal',
 }: AnalyticsProps) {
   const sessions = useMemo(() => computeSessionStats(trades), [trades])
   const monthly = useMemo(() => computeMonthlyStats(trades, 6), [trades])
@@ -75,17 +78,23 @@ export function Analytics({
           <EmptyState
             icon={<BookOpen className="h-5 w-5" />}
             title="Nothing to analyse yet"
-            description="Log a few trades and this page will break down your performance by setup, session, weekday and R distribution."
+            description={
+              mode === 'demo'
+                ? 'The demo journal is empty. Restore the sample set to see how performance breaks down by setup, session, weekday and R distribution.'
+                : 'Log a few trades and this page will break down your performance by setup, session, weekday and R distribution.'
+            }
             action={
               <>
                 <Button variant="primary" onClick={onAdd}>
                   <Plus className="h-3.5 w-3.5" />
                   Log a trade
                 </Button>
-                <Button onClick={onRestoreDemo}>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Restore demo data
-                </Button>
+                {onRestoreDemo ? (
+                  <Button onClick={onRestoreDemo}>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Restore demo data
+                  </Button>
+                ) : null}
               </>
             }
           />

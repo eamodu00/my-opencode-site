@@ -21,7 +21,10 @@ interface TradeFormProps {
   trade?: TradeWithMetrics | null
   setups: string[]
   onClose: () => void
-  onSave: (draft: TradeDraft) => void
+  /** Resolve when the write finishes; the caller closes the modal on success. */
+  onSave: (draft: TradeDraft) => void | Promise<void>
+  /** Small print under the form, e.g. where the trade is stored. */
+  storageNote?: string
 }
 
 interface FormState {
@@ -101,9 +104,17 @@ function SectionHeading({ index, title }: { index: string; title: string }) {
   )
 }
 
-export function TradeForm({ open, trade, setups, onClose, onSave }: TradeFormProps) {
+export function TradeForm({
+  open,
+  trade,
+  setups,
+  onClose,
+  onSave,
+  storageNote = 'Saved locally on this device.',
+}: TradeFormProps) {
   const [form, setForm] = useState<FormState>(() => initialState(trade))
   const [errors, setErrors] = useState<Errors>({})
+  const [submitting, setSubmitting] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
 
   const pairOptions = useMemo(() => {
@@ -226,7 +237,7 @@ export function TradeForm({ open, trade, setups, onClose, onSave }: TradeFormPro
       return
     }
 
-    onSave({
+    const result = onSave({
       pair: form.pair.trim().toUpperCase(),
       direction: form.direction,
       entry,
@@ -240,6 +251,11 @@ export function TradeForm({ open, trade, setups, onClose, onSave }: TradeFormPro
       date: new Date(form.date).toISOString(),
       notes: form.notes.trim(),
     })
+
+    if (result instanceof Promise) {
+      setSubmitting(true)
+      void result.finally(() => setSubmitting(false))
+    }
   }
 
   const rTone =
@@ -265,14 +281,12 @@ export function TradeForm({ open, trade, setups, onClose, onSave }: TradeFormPro
       bodyClassName="px-5 py-5 sm:px-6"
       footer={
         <div className="flex items-center justify-between gap-3">
-          <p className="hidden text-[10px] text-fog-500 sm:block">
-            Saved locally on this device.
-          </p>
+          <p className="hidden text-[10px] text-fog-500 sm:block">{storageNote}</p>
           <div className="flex w-full justify-end gap-2 sm:w-auto">
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="ghost" onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
-            <Button type="submit" form="trade-form" variant="primary">
+            <Button type="submit" form="trade-form" variant="primary" loading={submitting}>
               <Check className="h-3.5 w-3.5" />
               {trade ? 'Update trade' : 'Save trade'}
             </Button>

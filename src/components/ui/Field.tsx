@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils'
 interface FieldProps {
   label: string
   htmlFor?: string
-  hint?: string
+  hint?: ReactNode
   error?: string
   optional?: boolean
   className?: string
