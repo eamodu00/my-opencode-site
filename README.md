@@ -189,10 +189,14 @@ the sample journal, so it cannot show a state the product does not produce.
 
 ## Deployment
 
-Vercel-compatible. `vercel.json` rewrites unknown paths to `index.html` so
-client-side routes survive a refresh. Add the two `VITE_SUPABASE_*` variables to
-the Vercel project and to the Supabase redirect allow-list. See
-[`docs/supabase-setup.md`](docs/supabase-setup.md).
+Live at **<https://my-opencode-site.vercel.app>**.
+
+The project is connected to this repository, so pushes to `main` deploy to
+production and other branches get preview URLs. `vercel.json` rewrites unknown
+paths to `index.html` so client-side routes survive a refresh. The two
+`VITE_SUPABASE_*` variables are set for production, preview and development in
+the Vercel project, and the deployed domains are in the Supabase redirect
+allow-list. See [`docs/supabase-setup.md`](docs/supabase-setup.md).
 
 ## Legal pages
 
