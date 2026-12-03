@@ -6,6 +6,7 @@ import {
   BookOpen,
   Download,
   LayoutDashboard,
+  LogOut,
   RotateCcw,
   ShieldCheck,
   X,
@@ -38,6 +39,9 @@ interface SidebarContentProps {
   onAddTrade: () => void
   onExport: () => void
   onResetDemo?: () => void
+  /** Present in the personal journal: the signed-in identity and a way out. */
+  accountEmail?: string | null
+  onSignOut?: () => void
   onClose?: () => void
 }
 
@@ -49,6 +53,8 @@ function SidebarContent({
   onAddTrade,
   onExport,
   onResetDemo,
+  accountEmail,
+  onSignOut,
   onClose,
 }: SidebarContentProps) {
   const month = useMemo(() => {
@@ -200,12 +206,38 @@ function SidebarContent({
           ) : null}
         </div>
 
-        <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.05] px-2.5 pt-3">
-          <ShieldCheck className="h-3 w-3 text-fog-600" />
-          <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-fog-600">
-            {mode === 'demo' ? 'Session only · sample data' : 'Synced · your account'}
-          </span>
-        </div>
+        {onSignOut ? (
+          <div className="mt-3 flex items-center gap-2 border-t border-white/[0.05] px-2.5 pt-3">
+            <span
+              aria-hidden
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] font-mono text-[9px] uppercase text-fog-300"
+            >
+              {(accountEmail ?? '?').slice(0, 1)}
+            </span>
+            <span
+              className="min-w-0 flex-1 truncate font-mono text-[9px] text-fog-500"
+              title={accountEmail ?? undefined}
+            >
+              {accountEmail ?? 'Signed in'}
+            </span>
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fog-500 transition-colors hover:bg-white/[0.06] hover:text-fog-200"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div className="mt-3 flex items-center gap-1.5 border-t border-white/[0.05] px-2.5 pt-3">
+            <ShieldCheck className="h-3 w-3 text-fog-600" />
+            <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-fog-600">
+              {mode === 'demo' ? 'Session only · sample data' : 'Synced · your account'}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   )

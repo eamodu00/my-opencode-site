@@ -35,8 +35,10 @@ supabase db push
 ```
 
 The migration creates `public.trades`, an index on `(user_id, traded_at)`, an
-`updated_at` trigger, and four RLS policies scoped to `auth.uid()`. It also
-revokes all access from `anon` so the public demo can never touch real records.
+`updated_at` trigger, and four RLS policies scoped to `auth.uid()`. It revokes
+all access from `anon`, and strips Supabase's default `truncate`, `references`
+and `trigger` grants from `authenticated`, so the public demo can never touch
+real records and the app role has no path around RLS.
 
 ## 4. Auth settings
 
@@ -73,14 +75,37 @@ silently failing.
 Email delivery uses Supabase's built-in SMTP, which is rate-limited and meant
 for testing. Configure **custom SMTP** before inviting real users.
 
-## 5. Verify isolation
+## 5. Verify the deployment
 
-Create two accounts and confirm that:
+Run this in the SQL Editor:
+
+```sql
+select json_build_object(
+  'rls_enabled', (select relrowsecurity from pg_class where oid = 'public.trades'::regclass),
+  'policies', (select count(*) from pg_policies where schemaname = 'public' and tablename = 'trades'),
+  'anon_grants', coalesce((select string_agg(privilege_type, ',') from information_schema.role_table_grants
+    where table_schema = 'public' and table_name = 'trades' and grantee = 'anon'), 'none'),
+  'authenticated_grants', (select string_agg(privilege_type, ',' order by privilege_type)
+    from information_schema.role_table_grants
+    where table_schema = 'public' and table_name = 'trades' and grantee = 'authenticated')
+) as check;
+```
+
+Expected:
+
+```json
+{"rls_enabled": true, "policies": 4, "anon_grants": "none", "authenticated_grants": "DELETE,INSERT,SELECT,UPDATE"}
+```
+
+Then create two accounts and confirm that:
 
 1. Each account only sees its own rows in `/journal`.
 2. A signed-in user cannot `select`, `update`, or `delete` the other user's rows
    (RLS returns zero rows rather than an error).
-3. A signed-out request to `public.trades` returns nothing.
+3. Inserting a row for another user fails with
+   `new row violates row-level security policy for table "trades"`.
+4. A signed-out request to `public.trades` returns
+   `permission denied for table trades`.
 
 ## 6. Deploy
 

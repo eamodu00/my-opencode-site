@@ -16,22 +16,36 @@ Supabase.
 
 ## Status
 
-Verified locally, without Supabase credentials:
+### Verified against a live Supabase project
 
-- Landing page and all marketing sections render from the same components and
-  sample journal the product uses.
-- `/demo` loads, adds, edits, deletes and resets trades; metrics, charts,
-  filters, views and CSV export work.
-- `/journal` redirects unauthenticated visitors to
-  `/login?next=%2Fjournal`.
-- Every route renders in the built app, at desktop, tablet and mobile widths.
+The migration was applied to a project and these paths were exercised with two
+throwaway accounts. Both accounts and their rows were deleted afterwards.
 
-**Not yet verified:** account creation, email confirmation, login, password
-recovery, and cloud persistence. They require a Supabase project, the migration
-applied, and two test accounts. Until that is done, do not treat those flows as
-working. The auth screens intentionally show an "accounts not connected" notice
-when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are absent, and the submit
-buttons are disabled.
+- Email/password sign-in through the app; the session survived a full reload.
+- Cloud write: a trade saved from `/journal` landed in `public.trades` with
+  `user_id = auth.uid()` and rendered again after a reload.
+- Cloud edit and delete, with every metric recalculated.
+- Isolation: account B's journal showed none of account A's rows.
+- RLS denial: with A's token, inserting a row for B failed with
+  `new row violates row-level security policy`; updating or deleting B's row
+  returned zero rows.
+- Anonymous access: `anon` gets `permission denied for table trades` on select
+  and insert.
+- Sign-out clears the session and returns to the landing page.
+
+### Not yet verified end-to-end
+
+- The confirmation email link and the password-recovery email link. They need a
+  real inbox; the app-side handlers and PKCE code exchange exist.
+- Signup through the app form itself. Accounts were created already-confirmed in
+  the dashboard so the isolation tests did not depend on email delivery.
+
+### With no credentials
+
+Landing page, `/demo` and every route still work without environment variables.
+The demo journal was exercised end to end — add, edit, delete, reset, filters,
+views and CSV export. The auth screens show an "accounts not connected" notice
+and disable submission rather than pretending to authenticate.
 
 ## Run it
 
@@ -78,6 +92,10 @@ into the browser bundle.
 policies cover select, insert, update and delete for `authenticated` only, and
 `anon` has no table access. The browser uses the public anon key; security does
 not depend on the client scoping its own queries.
+
+Supabase's default privileges also grant `truncate`, `references` and `trigger`
+to `authenticated`. The migration revokes those, so the role is left with plain
+row-scoped DML and no path around RLS.
 
 R multiple and P&L are derived from the recorded prices on read, so they cannot
 drift from the trade underneath them.

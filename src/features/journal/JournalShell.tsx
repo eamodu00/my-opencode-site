@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { TradeDraft, TradeFilters, TradeWithMetrics, View } from '../../types'
 import type { JournalMode, TradeRepository } from '../../data/trades/types'
+import { useAuth } from '../../app/AuthProvider'
 import { useJournal } from '../../hooks/useJournal'
 import { defaultFilters, filterTrades } from '../../lib/filters'
 import { computeMetrics, computeSetupStats, enrichTrades } from '../../lib/tradeMath'
@@ -49,6 +50,8 @@ export function JournalShell({ mode, repository }: JournalShellProps) {
     persistent,
   } = useJournal(repository)
   const { notify } = useToast()
+  const { user, signOut } = useAuth()
+  const goTo = useNavigate()
 
   const [searchParams, setSearchParams] = useSearchParams()
   const view = readView(searchParams.get('view'))
@@ -112,8 +115,22 @@ export function JournalShell({ mode, repository }: JournalShellProps) {
     }
   }
 
-  const handleReset = async () => {
+  const handleSignOut = async () => {
+    // Leave the guarded area first so the guard does not race us to /login.
+    goTo('/', { replace: true })
     try {
+      await signOut()
+    } catch (cause) {
+      notify(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : 'Sign out failed. Please try again.',
+        'error',
+      )
+    }
+  }
+
+  const handleReset = async () => {    try {
       const demo = await resetDemo()
       setResetOpen(false)
       setFilters(defaultFilters)
@@ -222,6 +239,8 @@ export function JournalShell({ mode, repository }: JournalShellProps) {
         onAddTrade={openCreate}
         onExport={() => exportTrades(allTrades, 'trades')}
         onResetDemo={canReset ? () => setResetOpen(true) : undefined}
+        accountEmail={mode === 'demo' ? undefined : user?.email ?? null}
+        onSignOut={mode === 'demo' ? undefined : () => void handleSignOut()}
         mobileOpen={navOpen}
         onCloseMobile={() => setNavOpen(false)}
       />

@@ -85,3 +85,8 @@ create policy "trades_delete_own"
 -- Anonymous visitors (the public demo) must never reach this table.
 revoke all on public.trades from anon;
 grant select, insert, update, delete on public.trades to authenticated;
+
+-- Supabase's default privileges also hand out truncate/references/trigger to
+-- authenticated. None of them are reachable through PostgREST, but truncate
+-- would bypass RLS, so drop them and leave only row-scoped DML.
+revoke truncate, references, trigger on public.trades from authenticated;
