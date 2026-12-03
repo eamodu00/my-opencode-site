@@ -73,5 +73,20 @@ export function createSupabaseTradeRepository(userId: string): TradeRepository {
       const { error } = await table().delete().eq('id', id).eq('user_id', userId)
       if (error) throw new RepositoryError(toMessage(error))
     },
+
+    /**
+     * One INSERT statement, so the migration is all-or-nothing: a failure
+     * leaves the browser copy as the only record and nothing half-imported.
+     */
+    async importMany(drafts: TradeDraft[]) {
+      if (drafts.length === 0) return 0
+
+      const { data, error } = await table()
+        .insert(drafts.map((draft) => draftToRow(draft, userId)))
+        .select('id')
+
+      if (error) throw new RepositoryError(toMessage(error))
+      return data?.length ?? 0
+    },
   }
 }

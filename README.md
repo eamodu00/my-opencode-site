@@ -32,6 +32,9 @@ throwaway accounts. Both accounts and their rows were deleted afterwards.
 - Anonymous access: `anon` gets `permission denied for table trades` on select
   and insert.
 - Sign-out clears the session and returns to the landing page.
+- Legacy import: 56 records from the old `localStorage` journal were imported in
+  one confirmation, kept their original trade dates, and left the browser copy
+  untouched. A second confirmation removed that copy; the account rows stayed.
 
 ### Not yet verified end-to-end
 
@@ -109,9 +112,18 @@ demo and the personal journal share `JournalShell` but not a repository.
 ### Existing local records
 
 Earlier versions stored trades in `localStorage` under `edgelog.trades.v1`. That
-key is **not deleted, cleared or uploaded**. This build does not import it
-automatically. An explicit migration flow is still to be built; until then the
-old records stay exactly where they are.
+copy is never read, uploaded or deleted silently.
+
+When a signed-in account opens `/journal` and the key holds valid records, a
+panel reports how many trades it found and their date range, and says plainly
+that nothing has been uploaded. Importing needs a confirmation, writes every row
+in one statement (so it is all-or-nothing), and leaves the browser copy in
+place. Deleting that copy is a separate, explicit confirmation. If any stored
+record fails validation, the panel stays hidden rather than importing part of
+the journal.
+
+The import is recorded per account, so signing into a different account still
+offers the import while the copy exists.
 
 ## How the numbers are calculated
 
@@ -149,10 +161,10 @@ src/
                   ChartCard, EmptyState, Logo, Reveal, Spinner, Skeleton
     TradeForm.tsx, TradeTable.tsx, FilterBar.tsx
   data/trades/    repository contract, demo and Supabase repositories
-  features/       shared journal shell, mode switch, skeleton
+  features/       shared journal shell, mode switch, skeleton, legacy import
   hooks/          useJournal, usePageTitle, useInView, useAnimatedNumber, …
   lib/            tradeMath, chartScale, filters, seed, storage, csv,
-                  format, utils, auth errors, Supabase client
+                  format, utils, auth errors, legacy import, Supabase client
   pages/          landing, auth, demo, journal, legal, 404
   views/          Overview, TradeLog, Analytics
   index.css       Tailwind theme tokens, base styles, animations

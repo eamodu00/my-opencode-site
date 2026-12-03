@@ -19,6 +19,7 @@ import { Overview } from '../../views/Overview'
 import { TradeLog } from '../../views/TradeLog'
 import { Analytics } from '../../views/Analytics'
 import { JournalSkeleton } from './JournalSkeleton'
+import { LegacyImportBanner } from './LegacyImportBanner'
 
 const VALID_VIEWS: View[] = ['overview', 'trades', 'analytics']
 
@@ -249,6 +250,14 @@ export function JournalShell({ mode, repository }: JournalShellProps) {
         <TopBar mode={mode} view={view} onOpenNav={() => setNavOpen(true)} onAddTrade={openCreate} />
 
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pt-7">
+          {mode === 'journal' && user ? (
+            <LegacyImportBanner
+              repository={repository}
+              userId={user.id}
+              onImported={() => void reload()}
+            />
+          ) : null}
+
           {!persistent ? (
             <div className="mb-4 rounded-xl border border-coral/20 bg-coral/[0.06] px-4 py-2.5 text-[11px] text-coral">
               This browser is blocking session storage. Changes stay in memory and disappear when

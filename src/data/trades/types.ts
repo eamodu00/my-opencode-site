@@ -15,6 +15,8 @@ export interface TradeRepository {
   create(draft: TradeDraft): Promise<Trade>
   update(id: string, draft: TradeDraft): Promise<Trade>
   remove(id: string): Promise<void>
+  /** Bulk write used by the explicit legacy-browser migration. */
+  importMany?(drafts: TradeDraft[]): Promise<number>
   /** Demo only: replace the journal with a fresh sample set. */
   reset?(): Promise<Trade[]>
 }

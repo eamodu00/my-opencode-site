@@ -1,5 +1,4 @@
 import type { Session, Trade } from '../types'
-import { generateDemoTrades } from './seed'
 
 export const STORAGE_KEY = 'edgelog.trades.v1'
 
@@ -42,28 +41,5 @@ export function parseStoredTrades(raw: string | null): Trade[] | null {
     return parsed
   } catch {
     return null
-  }
-}
-
-export function loadTrades(): Trade[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    const parsed = parseStoredTrades(raw)
-    if (parsed) return parsed
-  } catch {
-    // localStorage may be unavailable (private mode / blocked storage).
-  }
-
-  const seeded = generateDemoTrades(7)
-  saveTrades(seeded)
-  return seeded
-}
-
-export function saveTrades(trades: Trade[]): boolean {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trades))
-    return true
-  } catch {
-    return false
   }
 }
